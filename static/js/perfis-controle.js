@@ -75,6 +75,25 @@ window.CG = window.CG || {};
   };
 
   /**
+   * O EmulatorJS só traz botões do controle para o jogador 1; os jogadores 2–4 vêm vazios,
+   * e o segundo controle fica sem fazer nada. Se o jogador não tem nenhum botão de controle,
+   * copia os do jogador 1 (só os do controle: as teclas do teclado ficam com o jogador 1).
+   * Devolve true se mudou algo.
+   */
+  CG.completarControlesJogador = function (controlesJogador, padraoJogador1) {
+    if (!controlesJogador || !padraoJogador1) return false;
+    const temControle = Object.values(controlesJogador).some((c) => c && c.value2 !== undefined && c.value2 !== "");
+    if (temControle) return false;
+    let mudou = false;
+    for (const [k, c] of Object.entries(padraoJogador1)) {
+      if (!c || c.value2 === undefined || c.value2 === "") continue;
+      controlesJogador[k] = Object.assign({}, controlesJogador[k], { value2: c.value2 });
+      mudou = true;
+    }
+    return mudou;
+  };
+
+  /**
    * Ajusta os controles de um jogador do emulador para o aparelho dele.
    * Troca os nomes padrão (ex.: "DPAD_UP") pelo botão/eixo real (ex.: "EXTRA_STICK_7:-1").
    * Devolve true se mudou algo.

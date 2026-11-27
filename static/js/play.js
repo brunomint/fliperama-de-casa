@@ -133,7 +133,10 @@
       if (!g) return;
       const chave = `cg-controle-ajustado:${doJogo}:${g.id}:${jogador}`;
       try { if (localStorage.getItem(chave)) return; } catch (e) { /* sem localStorage: ajusta sempre */ }
-      if (CG.ajustarControlesEmulador(emu.controls[jogador], g)) {
+      if (!emu.controls[jogador]) emu.controls[jogador] = {};
+      const padrao = emu.defaultControllers && emu.defaultControllers[0];
+      const completou = jogador > 0 && CG.completarControlesJogador(emu.controls[jogador], padrao);
+      if (CG.ajustarControlesEmulador(emu.controls[jogador], g) || completou) {
         mudou = true;
         try { localStorage.setItem(chave, "1"); } catch (e) { /* ignora */ }
       }
